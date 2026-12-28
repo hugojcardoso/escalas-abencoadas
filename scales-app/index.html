@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4CAF50">
+  <meta name="description" content="Escalas Abençoadas - Aplicativo para visualização de escalas">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Escalas Abençoadas</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      color: white;
+      margin-bottom: 30px;
+      padding: 20px 0;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    .categories {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .category-card {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .category-card h2 {
+      color: #4CAF50;
+      margin-bottom: 15px;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .escala-list {
+      list-style: none;
+    }
+
+    .escala-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 15px;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      border-radius: 8px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .escala-item:hover {
+      transform: translateX(5px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .escala-name {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .escala-date {
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .loading {
+      text-align: center;
+      color: white;
+      font-size: 1.2rem;
+      padding: 20px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .loading {
+      animation: pulse 1.5s infinite;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+
+      header h1 {
+        font-size: 1.5rem;
+      }
+
+      .category-card {
+        padding: 15px;
+      }
+
+      .escala-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Escalas Abençoadas</h1>
+      <p>Visualize suas escalas de serviço</p>
+    </header>
+
+    <div id="loading" class="loading">
+      Carregando escalas...
+    </div>
+
+    <div id="categories" class="categories" style="display: none;">
+      <!-- Categories will be dynamically added here -->
+    </div>
+  </div>
+
+  <script type="module">
+    // PWA Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => console.log('Service Worker registrado'))
+        .catch(err => console.log('Erro ao registrar Service Worker:', err));
+    }
+
+    // App Module
+    const App = {
+      data: null,
+
+      async init() {
+        try {
+          await this.loadData();
+          this.renderCategories();
+          this.removeLoading();
+        } catch (error) {
+          console.error('Erro ao carregar dados:', error);
+          this.showError();
+        }
+      },
+
+      async loadData() {
+        const response = await fetch('./escalas.json');
+        if (!response.ok) {
+          throw new Error('Falha ao carregar JSON');
+        }
+        this.data = await response.json();
+      },
+
+      renderCategories() {
+        const container = document.getElementById('categories');
+        const categoryNames = ['Recepção', 'Sonorização', 'Escada'];
+
+        categoryNames.forEach(category => {
+          const categoryCard = this.createCategoryCard(category);
+          container.appendChild(categoryCard);
+        });
+      },
+
+      createCategoryCard(categoryName) {
+        const card = document.createElement('div');
+        card.className = 'category-card';
+
+        const escalaList = document.createElement('ul');
+        escalaList.className = 'escala-list';
+
+        if (this.data[categoryName]) {
+          this.data[categoryName].forEach(escala => {
+            const li = document.createElement('li');
+            li.className = 'escala-item';
+            li.innerHTML = `
+              <span class="escala-name">${escala.NOME}</span>
+              <span class="escala-date">${escala.DATA}</span>
+            `;
+            escalaList.appendChild(li);
+          });
+        }
+
+        card.innerHTML = `<h2>${categoryName}</h2>`;
+        card.appendChild(escalaList);
+
+        return card;
+      },
+
+      removeLoading() {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('categories').style.display = 'flex';
+      },
+
+      showError() {
+        const container = document.getElementById('categories');
+        container.innerHTML = `
+          <div class="category-card">
+            <p style="color: #f44336;">Erro ao carregar escalas. Por favor, recarregue a página.</p>
+          </div>
+        `;
+        document.getElementById('loading').style.display = 'none';
+      }
+    };
+
+    // Initialize app when DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => App.init());
+    } else {
+      App.init();
+    }
+  </script>
+</body>
+</html>

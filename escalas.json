@@ -1,0 +1,49 @@
+{
+  "categorias": [
+    {
+      "nome": "Recepção",
+      "escalas": [
+        {"nome": "João", "data": "2027-01-03"},
+        {"nome": "Maria", "data": "2027-01-04"},
+        {"nome": "Pedro", "data": "2027-01-10"},
+        {"nome": "Ana", "data": "2027-01-11"},
+        {"nome": "Carlos", "data": "2027-01-17"},
+        {"nome": "Fernanda", "data": "2027-01-18"},
+        {"nome": "Lucas", "data": "2027-01-24"},
+        {"nome": "Juliana", "data": "2027-01-25"},
+        {"nome": "Gabriel", "data": "2027-01-31"},
+        {"nome": "Larissa", "data": "2027-02-07"}
+      ]
+    },
+    {
+      "nome": "Sonorização",
+      "escalas": [
+        {"nome": "Marcos", "data": "2027-01-03"},
+        {"nome": "Patricia", "data": "2027-01-04"},
+        {"nome": "Ricardo", "data": "2027-01-10"},
+        {"nome": "Amanda", "data": "2027-01-11"},
+        {"nome": "Daniel", "data": "2027-01-17"},
+        {"nome": "Bianca", "data": "2027-01-18"},
+        {"nome": "André", "data": "2027-01-24"},
+        {"nome": "Mariana", "data": "2027-01-25"},
+        {"nome": "Camila", "data": "2027-01-31"},
+        {"nome": "Thiago", "data": "2027-02-07"}
+      ]
+    },
+    {
+      "nome": "Escada",
+      "escalas": [
+        {"nome": "Cecília", "data": "2027-01-03"},
+        {"nome": "Felipe", "data": "2027-01-04"},
+        {"nome": "Renata", "data": "2027-01-10"},
+        {"nome": "Bruno", "data": "2027-01-11"},
+        {"nome": "João", "data": "2027-01-17"},
+        {"nome": "Maria", "data": "2027-01-18"},
+        {"nome": "Pedro", "data": "2027-01-24"},
+        {"nome": "Ana", "data": "2027-01-25"},
+        {"nome": "Carlos", "data": "2027-01-31"},
+        {"nome": "Fernanda", "data": "2027-02-07"}
+      ]
+    }
+  ]
+}

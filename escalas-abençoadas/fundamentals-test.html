@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testes de Fundamentação - Escalas Abençoadas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .test-runner {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .test-panel {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+        }
+
+        .test-panel h2 {
+            color: #4CAF50;
+            margin-bottom: 15px;
+        }
+
+        .category-test {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-left: 4px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .category-test.pass {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+
+        .category-test.fail {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+
+        .category-test.info {
+            background: #d1ecf1;
+            border-left-color: #17a2b8;
+        }
+
+        .category-test h3 {
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .category-test p {
+            color: #666;
+            font-size: 0.95rem;
+            margin-top: 5px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-badge.pass {
+            background: #28a745;
+            color: white;
+        }
+
+        .status-badge.fail {
+            background: #dc3545;
+            color: white;
+        }
+
+        .status-badge.info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .run-tests-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background 0.3s;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .run-tests-btn:hover {
+            background: #45a049;
+        }
+
+        .summary-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-item .number {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .summary-item .number.pass {
+            color: #28a745;
+        }
+
+        .summary-item .number.fail {
+            color: #dc3545;
+        }
+
+        .summary-item .label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-runner">
+        <h1>Testes de Fundamentação</h1>
+
+        <button class="run-tests-btn" onclick="runFundamentalTests()">🔍 Executar Testes de Fundamentação</button>
+
+        <div id="test-results"></div>
+
+        <div class="summary-section" id="summary-section" style="display: none;">
+            <h2>📊 Resumo dos Testes</h2>
+            <div class="summary-grid" id="summary-grid"></div>
+        </div>
+    </div>
+
+    <script>
+        // Executa os testes de fundamentação
+        async function runFundamentalTests() {
+            const resultsDiv = document.getElementById('test-results');
+            const summarySection = document.getElementById('summary-section');
+            const summaryGrid = document.getElementById('summary-grid');
+
+            resultsDiv.innerHTML = '';
+            summarySection.style.display = 'none';
+            summaryGrid.innerHTML = '';
+
+            // Teste 1: Estrutura JSON
+            addTestPanel('Estrutura do JSON', async () => {
+                try {
+                    const response = await fetch('escalas-abençoadas.json');
+                    const data = await response.json();
+
+                    const categories = ['Recepção', 'Sonorização', 'Escada'];
+                    const allExist = categories.every(cat => data.hasOwnProperty(cat));
+
+                    if (allExist) {
+                        categories.forEach(cat => {
+                            if (data[cat] && Array.isArray(data[cat])) {
+                                if (data[cat].length > 0) {
+                                    const hasFields = data[cat][0].hasOwnProperty('NOME') &&
+                                                    data[cat][0].hasOwnProperty('DATA');
+                                    if (hasFields) {
+                                        addTestItem('✓ Estrutura NOME e DATA', `Categoria ${cat} com estrutura correta`, 'pass');
+                                    } else {
+                                        addTestItem('✗ Estrutura NOME e DATA', `Faltam NOME ou DATA na categoria ${cat}`, 'fail');
+                                    }
+                                }
+                            }
+                        });
+                    } else {
+                        addTestItem('✗ Categorias', `Categorias esperadas: ${categories.join(', ')}`, 'fail');
+                    }
+
+                    return { result: true, message: 'JSON estruturado corretamente' };
+                } catch (error) {
+                    addTestItem('✗ Erro', `Erro ao carregar JSON: ${error.message}`, 'fail');
+                    return { result: false, message: error.message };
+                }
+            });
+
+            // Teste 2: Nomes apenas primeiro nome
+            addTestPanel('Conteúdo - Nomes', async () => {
+                try {
+                    const response = await fetch('escalas-abençoadas.json');
+                    const data = await response.json();
+
+                    const categories = ['Recepção', 'Sonorização', 'Escada'];
+                    let allValid = true;
+
+                    categories.forEach(cat => {
+                        if (data[cat] && Array.isArray(data[cat])) {
+                            data[cat].forEach(item => {
+                                if (item.NOME) {
+                                    const parts = item.NOME.split(' ');
+                                    if (parts.length > 1) {
+                                        addTestItem('✗ Nome com sobrenome', `${item.NOME} na categoria ${cat}`, 'fail');
+                                        allValid = false;
+                                    } else {
+                                        addTestItem('✓ Nome correto', `${item.NOME} (apenas primeiro nome)`, 'pass');
+                                    }
+                                }
+                            });
+                        }
+                    });
+
+                    if (allValid) {
+                        return { result: true, message: 'Todos os nomes são apenas primeiro nome' };
+                    } else {
+                        return { result: false, message: 'Encontrados nomes com sobrenome' };
+                    }
+                } catch (error) {
+                    return { result: false, message: error.message };
+                }
+            });
+
+            // Teste 3: Datas sábados e domingos de Janeiro 2027
+            addTestPanel('Conteúdo - Datas', async () => {
+                try {
+                    const response = await fetch('escalas-abençoadas.json');
+                    const data = await response.json();
+
+                    const categories = ['Recepção', 'Sonorização', 'Escada'];
+                    let allValid = true;
+
+                    categories.forEach(cat => {
+                        if (data[cat] && Array.isArray(data[cat])) {
+                            data[cat].forEach(item => {
+                                if (item.DATA) {
+                                    const date = new Date(item.DATA);
+                                    const month = date.getMonth();
+                                    const day = date.getDay();
+                                    const dayNames = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+
+                                    if (month === 0 && (day === 0 || day === 6)) {
+                                        addTestItem('✓ Data válida', `${item.DATA} - ${dayNames[day]} de Janeiro 2027`, 'pass');
+                                    } else {
+                                        addTestItem('✗ Data inválida', `${item.DATA} - ${dayNames[day] || 'Dia desconhecido'}`, 'fail');
+                                        allValid = false;
+                                    }
+                                }
+                            });
+                        }
+                    });
+
+                    if (allValid) {
+                        return { result: true, message: 'Todas as datas são sábados e domingos de Janeiro 2027' };
+                    } else {
+                        return { result: false, message: 'Encontradas datas inválidas' };
+                    }
+                } catch (error) {
+                    return { result: false, message: error.message };
+                }
+            });
+
+            // Teste 4: HTML
+            addTestPanel('Estrutura HTML', async () => {
+                setTimeout(() => {
+                    try {
+                        const doc = document.documentElement;
+                        const head = document.querySelector('head');
+
+                        const checks = [
+                            { name: 'Charset/Idioma', check: doc.lang === 'pt-BR' },
+                            { name: 'Título', check: document.title === 'Escalas Abençoadas' },
+                            { name: 'CSS', check: !!document.querySelector('link[rel="stylesheet"]') },
+                            { name: 'JavaScript', check: !!document.querySelector('script[src]') },
+                            { name: 'Botões navegação', check: document.querySelectorAll('.nav-btn').length === 3 },
+                            { name: 'Container conteúdo', check: !!document.getElementById('content-container') },
+                            { name: 'Header', check: !!document.querySelector('.header') },
+                            { name: 'Footer', check: !!document.querySelector('.footer') }
+                        ];
+
+                        checks.forEach(check => {
+                            if (check.check) {
+                                addTestItem('✓ Elemento presente', check.name, 'pass');
+                            } else {
+                                addTestItem('✗ Elemento ausente', check.name, 'fail');
+                            }
+                        });
+
+                        return { result: true, message: 'Estrutura HTML válida' };
+                    } catch (error) {
+                        return { result: false, message: error.message };
+                    }
+                }, 500);
+
+                return { result: true, message: 'HTML sendo verificado...' };
+            });
+
+            // Teste 5: Service Worker
+            addTestPanel('PWA - Service Worker', async () => {
+                if ('serviceWorker' in navigator) {
+                    addTestItem('✓ API disponível', 'Service Worker API está disponível', 'pass');
+
+                    navigator.serviceWorker.getRegistration().then(registration => {
+                        if (registration) {
+                            addTestItem('✓ Registrado', 'Service Worker foi registrado', 'pass');
+                        } else {
+                            addTestItem('✗ Não registrado', 'Service Worker não foi registrado', 'fail');
+                        }
+                    }).catch(() => {
+                        addTestItem('✗ Erro', 'Erro ao verificar registro', 'fail');
+                    });
+                } else {
+                    addTestItem('✗ Não disponível', 'Service Worker API não está disponível', 'fail');
+                }
+
+                return { result: true, message: 'Verificação SW concluída' };
+            });
+
+            // Teste 6: Arquivo JSON acessível
+            addTestPanel('Acesso ao JSON', async () => {
+                try {
+                    const response = await fetch('escalas-abençoadas.json');
+                    const data = await response.json();
+
+                    const categories = ['Recepção', 'Sonorização', 'Escada'];
+                    let totalItems = 0;
+                    let totalCategories = 0;
+
+                    categories.forEach(cat => {
+                        if (data[cat] && Array.isArray(data[cat])) {
+                            totalCategories++;
+                            totalItems += data[cat].length;
+                            addTestItem('✓ Categoria presente', `${cat} com ${data[cat].length} itens`, 'pass');
+                        }
+                    });
+
+                    if (totalCategories === 3 && totalItems === 30) {
+                        addTestItem('✓ Quantidade correta', `${totalItems} itens total (10 por categoria)`, 'pass');
+                    } else {
+                        addTestItem('⚠ Quantidade', `${totalItems} itens (${totalCategories}/3 categorias)`, 'info');
+                    }
+
+                    return { result: true, message: `JSON acessível com ${totalItems} itens` };
+                } catch (error) {
+                    addTestItem('✗ Erro', `Erro ao acessar JSON: ${error.message}`, 'fail');
+                    return { result: false, message: error.message };
+                }
+            });
+
+            // Calcular resumo
+            setTimeout(() => {
+                calculateSummary();
+            }, 1000);
+        }
+
+        function addTestPanel(title, testFn) {
+            const resultsDiv = document.getElementById('test-results');
+            const panel = document.createElement('div');
+            panel.className = 'test-panel';
+            panel.innerHTML = `
+                <h2>${title}</h2>
+                <div id="test-items-${title}"></div>
+            `;
+            resultsDiv.appendChild(panel);
+        }
+
+        function addTestItem(label, message, status) {
+            const testItemsDiv = document.getElementById(`test-items-${label}`);
+            if (!testItemsDiv) return;
+
+            const item = document.createElement('div');
+            item.className = `category-test ${status}`;
+            item.innerHTML = `
+                <h3>${label} <span class="status-badge ${status}">${status.toUpperCase()}</span></h3>
+                <p>${message}</p>
+            `;
+            testItemsDiv.appendChild(item);
+        }
+
+        function calculateSummary() {
+            const resultsDiv = document.getElementById('test-results');
+            const summarySection = document.getElementById('summary-section');
+            const summaryGrid = document.getElementById('summary-grid');
+
+            const tests = document.querySelectorAll('.category-test');
+            let passed = 0;
+            let failed = 0;
+
+            tests.forEach(test => {
+                if (test.classList.contains('pass')) passed++;
+                else if (test.classList.contains('fail')) failed++;
+            });
+
+            const grid = document.createElement('div');
+            grid.className = 'summary-grid';
+
+            const stats = [
+                { label: 'Testes Passados', value: passed, css: 'pass' },
+                { label: 'Testes Falhados', value: failed, css: 'fail' },
+                { label: 'Total', value: tests.length, css: '' }
+            ];
+
+            stats.forEach(stat => {
+                const item = document.createElement('div');
+                item.className = 'summary-item';
+                item.innerHTML = `
+                    <span class="number ${stat.css}">${stat.value}</span>
+                    <span class="label">${stat.label}</span>
+                `;
+                grid.appendChild(item);
+            });
+
+            summaryGrid.appendChild(grid);
+            summarySection.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

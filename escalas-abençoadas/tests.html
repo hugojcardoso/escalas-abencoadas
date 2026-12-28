@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testes - Escalas Abençoadas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4CAF50;
+        }
+
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+        }
+
+        .test-section h2 {
+            color: #4CAF50;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .test-group {
+            margin-bottom: 20px;
+        }
+
+        .test-group h3 {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .test-item {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .test-item.pass {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+
+        .test-item.fail {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+
+        .test-item.info {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .test-item .test-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .test-item .test-description {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .test-item .test-result {
+            margin-top: 5px;
+            font-size: 0.85rem;
+        }
+
+        .test-item .test-result.pass {
+            color: #155724;
+        }
+
+        .test-item .test-result.fail {
+            color: #721c24;
+        }
+
+        .test-item .test-result.info {
+            color: #0c5460;
+        }
+
+        .summary {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        .summary h2 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .summary .stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .summary .stat {
+            text-align: center;
+        }
+
+        .summary .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .summary .stat.pass .stat-value {
+            color: #28a745;
+        }
+
+        .summary .stat.fail .stat-value {
+            color: #dc3545;
+        }
+
+        .summary .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .run-tests {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background 0.3s;
+        }
+
+        .run-tests:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Testes - Escalas Abençoadas</h1>
+
+        <button class="run-tests" onclick="runAllTests()">Executar Todos os Testes</button>
+
+        <div id="test-results"></div>
+    </div>
+
+    <script>
+        // Função auxiliar para adicionar um item de teste
+        function addTestResult(testGroup, testName, testDescription, result, details) {
+            const resultContainer = document.getElementById('test-results');
+            const testItem = document.createElement('div');
+            testItem.className = `test-item ${result}`;
+            testItem.innerHTML = `
+                <div class="test-name">${testGroup} - ${testName}</div>
+                <div class="test-description">${testDescription}</div>
+                <div class="test-result ${result}">${details}</div>
+            `;
+            resultContainer.appendChild(testItem);
+        }
+
+        // Função para adicionar um grupo de teste
+        function addTestGroup(groupName) {
+            const resultContainer = document.getElementById('test-results');
+            const testSection = document.createElement('div');
+            testSection.className = 'test-section';
+            testSection.innerHTML = `<h2>${groupName}</h2>`;
+            resultContainer.appendChild(testSection);
+        }
+
+        // Função para limpar resultados
+        function clearTestResults() {
+            document.getElementById('test-results').innerHTML = '';
+        }
+
+        // Função para calcular estatísticas
+        function calculateStats() {
+            const tests = document.querySelectorAll('.test-item');
+            let passed = 0;
+            let failed = 0;
+            let info = 0;
+
+            tests.forEach(test => {
+                if (test.classList.contains('pass')) passed++;
+                else if (test.classList.contains('fail')) failed++;
+                else if (test.classList.contains('info')) info++;
+            });
+
+            return { passed, failed, info, total: tests.length };
+        }
+
+        // Função para atualizar resumo
+        function updateSummary(stats) {
+            const resultContainer = document.getElementById('test-results');
+            const summary = document.createElement('div');
+            summary.className = 'summary';
+
+            let summaryHtml = `<h2>Resumo dos Testes</h2>`;
+            summaryHtml += `
+                <div class="stats">
+                    <div class="stat pass">
+                        <div class="stat-value">${stats.passed}</div>
+                        <div class="stat-label">Passaram</div>
+                    </div>
+                    <div class="stat fail">
+                        <div class="stat-value">${stats.failed}</div>
+                        <div class="stat-label">Falharam</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">${stats.info}</div>
+                        <div class="stat-label">Informações</div>
+                    </div>
+                </div>
+            `;
+
+            if (stats.failed === 0 && stats.passed > 0) {
+                summaryHtml += `<p style="color: #28a745; margin-top: 15px;">Todos os testes foram aprovados!</p>`;
+            } else {
+                summaryHtml += `<p style="color: #dc3545; margin-top: 15px;">Alguns testes falharam. Verifique os detalhes acima.</p>`;
+            }
+
+            summary.innerHTML = summaryHtml;
+            resultContainer.appendChild(summary);
+        }
+
+        // Função para executar todos os testes
+        function runAllTests() {
+            clearTestResults();
+
+            // Teste 1.1: Verificar estrutura JSON
+            addTestGroup('Estrutura do JSON');
+
+            fetch('escalas-abençoadas.json')
+                .then(response => response.json())
+                .then(data => {
+                    // Verificar se tem 3 categorias
+                    const categories = ['Recepção', 'Sonorização', 'Escada'];
+                    let categoriesOk = categories.every(cat => data.hasOwnProperty(cat));
+                    addTestResult(
+                        'Estrutura do JSON',
+                        'Verificar categorias existentes',
+                        'Verificar se existem as categorias Recepção, Sonorização e Escada',
+                        categoriesOk ? 'pass' : 'fail',
+                        categoriesOk
+                            ? `Todas as 3 categorias existem: ${categories.join(', ')}`
+                            : `Categorias esperadas: ${categories.join(', ')}`
+                    );
+
+                    // Verificar estrutura de cada categoria
+                    let categoryStructureOk = true;
+                    categories.forEach(cat => {
+                        if (data[cat] && Array.isArray(data[cat])) {
+                            if (data[cat].length > 0) {
+                                const firstItem = data[cat][0];
+                                if (firstItem.hasOwnProperty('NOME') && firstItem.hasOwnProperty('DATA')) {
+                                    addTestResult(
+                                        'Estrutura do JSON',
+                                        `Verificar estrutura da categoria ${cat}`,
+                                        `Verificar se cada item tem NOME e DATA na categoria ${cat}`,
+                                        'pass',
+                                        'Cada item tem NOME e DATA'
+                                    );
+                                } else {
+                                    categoryStructureOk = false;
+                                    addTestResult(
+                                        'Estrutura do JSON',
+                                        `Verificar estrutura da categoria ${cat}`,
+                                        `Verificar se cada item tem NOME e DATA na categoria ${cat}`,
+                                        'fail',
+                                        'Faltam NOME ou DATA nos itens'
+                                    );
+                                }
+                            }
+                        } else {
+                            categoryStructureOk = false;
+                            addTestResult(
+                                'Estrutura do JSON',
+                                `Verificar estrutura da categoria ${cat}`,
+                                `Verificar se a categoria ${cat} existe e é um array`,
+                                'fail',
+                                `Categoria ${cat} não existe ou não é um array`
+                            );
+                        }
+                    });
+                })
+                .catch(error => {
+                    addTestResult(
+                        'Estrutura do JSON',
+                        'Carregar arquivo JSON',
+                        'Verificar se o arquivo escalas-abençoadas.json existe e pode ser carregado',
+                        'fail',
+                        `Erro: ${error.message}`
+                    );
+                });
+
+            // Teste 2.1: Verificar nomes (apenas primeiro nome)
+            addTestGroup('Conteúdo - Nomes');
+
+            fetch('escalas-abençoadas.json')
+                .then(response => response.json())
+                .then(data => {
+                    const categories = ['Recepção', 'Sonorização', 'Escada'];
+                    let allNamesOk = true;
+
+                    categories.forEach(cat => {
+                        if (data[cat] && Array.isArray(data[cat])) {
+                            data[cat].forEach((item, index) => {
+                                if (item.NOME) {
+                                    // Verificar se é apenas um primeiro nome (sem sobrenome)
+                                    const parts = item.NOME.split(' ');
+                                    if (parts.length === 1) {
+                                        addTestResult(
+                                            'Conteúdo - Nomes',
+                                            `Verificar nome na categoria ${cat} (item ${index + 1})`,
+                                            'Verificar se os nomes são apenas primeiro nome',
+                                            'pass',
+                                            `Nome: ${item.NOME} (apenas primeiro nome)`
+                                        );
+                                    } else {
+                                        allNamesOk = false;
+                                        addTestResult(
+                                            'Conteúdo - Nomes',
+                                            `Verificar nome na categoria ${cat} (item ${index + 1})`,
+                                            'Verificar se os nomes são apenas primeiro nome',
+                                            'fail',
+                                            `Nome: ${item.NOME} (contém sobrenome)`
+                                        );
+                                    }
+                                }
+                            });
+                        }
+                    });
+                })
+                .catch(error => {
+                    addTestResult(
+                        'Conteúdo - Nomes',
+                        'Verificar nomes',
+                        'Verificar se os nomes são apenas primeiro nome',
+                        'fail',
+                        `Erro: ${error.message}`
+                    );
+                });
+
+            // Teste 2.2: Verificar datas (apenas sábados e domingos de Janeiro 2027)
+            addTestGroup('Conteúdo - Datas');
+
+            fetch('escalas-abençoadas.json')
+                .then(response => response.json())
+                .then(data => {
+                    const categories = ['Recepção', 'Sonorização', 'Escada'];
+                    let allDatesOk = true;
+
+                    categories.forEach(cat => {
+                        if (data[cat] && Array.isArray(data[cat])) {
+                            data[cat].forEach((item, index) => {
+                                if (item.DATA) {
+                                    const date = new Date(item.DATA);
+                                    const month = date.getMonth(); // Janeiro é 0
+                                    const day = date.getDay(); // 0 = domingo, 6 = sábado
+
+                                    // Verificar se é Janeiro (mês 0)
+                                    if (month === 0) {
+                                        // Verificar se é domingo (0) ou sábado (6)
+                                        if (day === 0 || day === 6) {
+                                            addTestResult(
+                                                'Conteúdo - Datas',
+                                                `Verificar data na categoria ${cat} (item ${index + 1})`,
+                                                'Verificar se as datas são sábados e domingos de Janeiro 2027',
+                                                'pass',
+                                                `${item.DATA} - Domingo/Sábado de Janeiro 2027`
+                                            );
+                                        } else {
+                                            allDatesOk = false;
+                                            addTestResult(
+                                                'Conteúdo - Datas',
+                                                `Verificar data na categoria ${cat} (item ${index + 1})`,
+                                                'Verificar se as datas são sábados e domingos de Janeiro 2027',
+                                                'fail',
+                                                `${item.DATA} - ${day === 1 ? 'Segunda' : day === 2 ? 'Terça' : day === 3 ? 'Quarta' : day === 4 ? 'Quinta' : day === 5 ? 'Sexta' : 'Domingo'} de Janeiro 2027`
+                                            );
+                                        }
+                                    } else {
+                                        allDatesOk = false;
+                                        addTestResult(
+                                            'Conteúdo - Datas',
+                                            `Verificar data na categoria ${cat} (item ${index + 1})`,
+                                            'Verificar se as datas são sábados e domingos de Janeiro 2027',
+                                            'fail',
+                                            `${item.DATA} - Mês não é Janeiro`
+                                        );
+                                    }
+                                }
+                            });
+                        }
+                    });
+                })
+                .catch(error => {
+                    addTestResult(
+                        'Conteúdo - Datas',
+                        'Verificar datas',
+                        'Verificar se as datas são sábados e domingos de Janeiro 2027',
+                        'fail',
+                        `Erro: ${error.message}`
+                    );
+                });
+
+            // Teste 3.1: Verificar estrutura HTML
+            addTestGroup('Estrutura HTML');
+
+            const htmlTests = [];
+            const htmlCheck = () => {
+                const doc = document.documentElement;
+                const head = document.querySelector('head');
+
+                const hasCharset = doc.lang === 'pt-BR';
+                htmlTests.push({
+                    name: 'Charset e idioma',
+                    description: 'Verificar charset e idioma definidos',
+                    result: hasCharset
+                });
+
+                const hasTitle = document.title === 'Escalas Abençoadas';
+                htmlTests.push({
+                    name: 'Título',
+                    description: 'Verificar se o título da página é "Escalas Abençoadas"',
+                    result: hasTitle
+                });
+
+                const hasStyle = !!document.querySelector('link[rel="stylesheet"]');
+                htmlTests.push({
+                    name: 'CSS',
+                    description: 'Verificar se há link para CSS',
+                    result: hasStyle
+                });
+
+                const hasScript = !!document.querySelector('script[src]');
+                htmlTests.push({
+                    name: 'JavaScript',
+                    description: 'Verificar se há script JavaScript',
+                    result: hasScript
+                });
+
+                const hasNavBtns = document.querySelectorAll('.nav-btn').length === 3;
+                htmlTests.push({
+                    name: 'Botões de navegação',
+                    description: 'Verificar se há botões para as 3 categorias',
+                    result: hasNavBtns
+                });
+
+                const hasContentContainer = !!document.getElementById('content-container');
+                htmlTests.push({
+                    name: 'Container de conteúdo',
+                    description: 'Verificar se há elemento container para o conteúdo',
+                    result: hasContentContainer
+                });
+
+                const hasHeader = !!document.querySelector('.header');
+                htmlTests.push({
+                    name: 'Header',
+                    description: 'Verificar se há elemento header',
+                    result: hasHeader
+                });
+
+                const hasFooter = !!document.querySelector('.footer');
+                htmlTests.push({
+                    name: 'Footer',
+                    description: 'Verificar se há elemento footer',
+                    result: hasFooter
+                });
+
+                return htmlTests;
+            };
+
+            // Usar setTimeout para permitir que a página carregue
+            setTimeout(() => {
+                const results = htmlCheck();
+                results.forEach(test => {
+                    addTestResult(
+                        'Estrutura HTML',
+                        test.name,
+                        test.description,
+                        test.result ? 'pass' : 'fail',
+                        test.result ? 'OK' : 'Falha'
+                    );
+                });
+            }, 1000);
+
+            // Teste 4.1: Verificar se app.js está carregado
+            addTestGroup('JavaScript - App');
+
+            setTimeout(() => {
+                if (typeof EscalasApp !== 'undefined') {
+                    addTestResult(
+                        'JavaScript - App',
+                        'Classe EscalasApp',
+                        'Verificar se a classe EscalasApp está definida',
+                        'pass',
+                        'Classe EscalasApp definida'
+                    );
+                } else {
+                    addTestResult(
+                        'JavaScript - App',
+                        'Classe EscalasApp',
+                        'Verificar se a classe EscalasApp está definida',
+                        'fail',
+                        'Classe EscalasApp não encontrada'
+                    );
+                }
+            }, 500);
+
+            // Teste 5.1: Verificar service worker
+            addTestGroup('PWA - Service Worker');
+
+            if ('serviceWorker' in navigator) {
+                addTestResult(
+                    'PWA - Service Worker',
+                    'Registro do SW',
+                    'Verificar se a API de Service Worker está disponível',
+                    'pass',
+                    'Service Worker API disponível'
+                );
+
+                setTimeout(() => {
+                    navigator.serviceWorker.getRegistration().then(registration => {
+                        if (registration) {
+                            addTestResult(
+                                'PWA - Service Worker',
+                                'Registro ativo',
+                                'Verificar se o Service Worker foi registrado',
+                                'pass',
+                                'Service Worker registrado'
+                            );
+                        } else {
+                            addTestResult(
+                                'PWA - Service Worker',
+                                'Registro ativo',
+                                'Verificar se o Service Worker foi registrado',
+                                'fail',
+                                'Service Worker não registrado'
+                            );
+                        }
+                    }).catch(error => {
+                        addTestResult(
+                            'PWA - Service Worker',
+                            'Registro ativo',
+                            'Verificar se o Service Worker foi registrado',
+                            'fail',
+                            `Erro: ${error.message}`
+                        );
+                    });
+                }, 1000);
+            } else {
+                addTestResult(
+                    'PWA - Service Worker',
+                    'Registro do SW',
+                    'Verificar se a API de Service Worker está disponível',
+                    'fail',
+                    'Service Worker API não disponível'
+                );
+            }
+
+            // Teste 6.1: Verificar manifest.json
+            addTestGroup('PWA - Manifest');
+
+            fetch('manifest.json')
+                .then(response => response.json())
+                .then(data => {
+                    const requiredFields = ['name', 'short_name', 'description', 'start_url', 'display', 'background_color', 'theme_color', 'orientation'];
+
+                    requiredFields.forEach(field => {
+                        const hasField = data.hasOwnProperty(field);
+                        addTestResult(
+                            'PWA - Manifest',
+                            `Campo ${field}`,
+                            `Verificar se o manifest.json contém o campo ${field}`,
+                            hasField ? 'pass' : 'fail',
+                            hasField ? 'OK' : 'Faltando'
+                        );
+                    });
+                })
+                .catch(error => {
+                    addTestResult(
+                        'PWA - Manifest',
+                        'Carregar manifest.json',
+                        'Verificar se o arquivo manifest.json existe',
+                        'fail',
+                        `Erro: ${error.message}`
+                    );
+                });
+
+            // Teste 7.1: Verificar arquivos CSS
+            addTestGroup('Estilos - CSS');
+
+            fetch('styles.css')
+                .then(response => response.text())
+                .then(css => {
+                    const hasCSS = css.length > 0;
+                    addTestResult(
+                        'Estilos - CSS',
+                        'Carregar CSS',
+                        'Verificar se o arquivo styles.css existe e tem conteúdo',
+                        hasCSS ? 'pass' : 'fail',
+                        hasCSS ? 'CSS carregado com sucesso' : 'CSS não carregado'
+                    );
+
+                    // Verificar classes de estilo
+                    const classNames = [
+                        'container', 'header', 'subtitle',
+                        'categories-nav', 'nav-btn', 'active',
+                        'categories-content', 'content-container',
+                        'loading', 'scales-list', 'scales-item',
+                        'name', 'date', 'footer'
+                    ];
+
+                    classNames.forEach(className => {
+                        const hasClass = css.includes(`.${className}`) || css.includes(`#${className}`);
+                        addTestResult(
+                            'Estilos - CSS',
+                            `Classe ${className}`,
+                            `Verificar se a classe ${className} está definida no CSS`,
+                            hasClass ? 'pass' : 'info',
+                            hasClass ? 'Definida' : 'Não definida'
+                        );
+                    });
+                })
+                .catch(error => {
+                    addTestResult(
+                        'Estilos - CSS',
+                        'Carregar CSS',
+                        'Verificar se o arquivo styles.css existe',
+                        'fail',
+                        `Erro: ${error.message}`
+                    );
+                });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escalas Abençoadas - App</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Escalas Abençoadas</h1>
+            <p class="subtitle">Sistema de escalas para eventos especiais</p>
+        </header>
+
+        <nav class="categories-nav">
+            <button class="nav-btn active" data-category="Recepção">Recepção</button>
+            <button class="nav-btn" data-category="Sonorização">Sonorização</button>
+            <button class="nav-btn" data-category="Escada">Escada</button>
+        </nav>
+
+        <main class="categories-content">
+            <div id="content-container" class="content-container">
+                <p class="loading">Carregando escalas...</p>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2027 Escalas Abençoadas</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(registration => {
+                    console.log('Service Worker registrado com sucesso:', registration);
+                })
+                .catch(error => {
+                    console.log('Falha ao registrar Service Worker:', error);
+                });
+        }
+    </script>
+</body>
+</html>

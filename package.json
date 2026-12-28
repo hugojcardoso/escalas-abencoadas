@@ -1,0 +1,24 @@
+{
+  "name": "escalas-abençoadas",
+  "version": "1.0.0",
+  "description": "PWA de Gestão de Escalas Abençoadas",
+  "main": "app.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/escalas.test.js",
+    "serve": "http-server -p 8080",
+    "deploy": "wrangler deploy",
+    "preview": "wrangler dev"
+  },
+  "keywords": [
+    "pwa",
+    "escalas",
+    "gestão"
+  ],
+  "author": "Escalas Abençoadas Team",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "wrangler": "^4.177.0"
+  }
+}

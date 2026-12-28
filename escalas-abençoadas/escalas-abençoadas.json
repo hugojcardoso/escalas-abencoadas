@@ -1,0 +1,128 @@
+{
+  "Recepção": [
+    {
+      "NOME": "João",
+      "DATA": "2027-01-01"
+    },
+    {
+      "NOME": "Maria",
+      "DATA": "2027-01-02"
+    },
+    {
+      "NOME": "Pedro",
+      "DATA": "2027-01-08"
+    },
+    {
+      "NOME": "Ana",
+      "DATA": "2027-01-09"
+    },
+    {
+      "NOME": "Carlos",
+      "DATA": "2027-01-15"
+    },
+    {
+      "NOME": "Beatriz",
+      "DATA": "2027-01-16"
+    },
+    {
+      "NOME": "Lucas",
+      "DATA": "2027-01-22"
+    },
+    {
+      "NOME": "Julia",
+      "DATA": "2027-01-23"
+    },
+    {
+      "NOME": "Miguel",
+      "DATA": "2027-01-29"
+    },
+    {
+      "NOME": "Patricia",
+      "DATA": "2027-01-30"
+    }
+  ],
+  "Sonorização": [
+    {
+      "NOME": "Rafael",
+      "DATA": "2027-01-01"
+    },
+    {
+      "NOME": "Cecilia",
+      "DATA": "2027-01-02"
+    },
+    {
+      "NOME": "Daniel",
+      "DATA": "2027-01-08"
+    },
+    {
+      "NOME": "Fernanda",
+      "DATA": "2027-01-09"
+    },
+    {
+      "NOME": "André",
+      "DATA": "2027-01-15"
+    },
+    {
+      "NOME": "Inês",
+      "DATA": "2027-01-16"
+    },
+    {
+      "NOME": "Gustavo",
+      "DATA": "2027-01-22"
+    },
+    {
+      "NOME": "Amanda",
+      "DATA": "2027-01-23"
+    },
+    {
+      "NOME": "Felipe",
+      "DATA": "2027-01-29"
+    },
+    {
+      "NOME": "Bianca",
+      "DATA": "2027-01-30"
+    }
+  ],
+  "Escada": [
+    {
+      "NOME": "Bruno",
+      "DATA": "2027-01-01"
+    },
+    {
+      "NOME": "Carla",
+      "DATA": "2027-01-02"
+    },
+    {
+      "NOME": "Diego",
+      "DATA": "2027-01-08"
+    },
+    {
+      "NOME": "Elena",
+      "DATA": "2027-01-09"
+    },
+    {
+      "NOME": "Eduardo",
+      "DATA": "2027-01-15"
+    },
+    {
+      "NOME": "Eva",
+      "DATA": "2027-01-16"
+    },
+    {
+      "NOME": "Fabio",
+      "DATA": "2027-01-22"
+    },
+    {
+      "NOME": "Gabriela",
+      "DATA": "2027-01-23"
+    },
+    {
+      "NOME": "Hugo",
+      "DATA": "2027-01-29"
+    },
+    {
+      "NOME": "Hannah",
+      "DATA": "2027-01-30"
+    }
+  ]
+}
