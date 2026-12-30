@@ -8,5 +8,8 @@
   "assets": {
     "directory": "./dist"
   },
+  "build": {
+    "command": "node scripts/build.js"
+  },
   "previews": {}
 }
