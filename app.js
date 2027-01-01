@@ -1,7 +1,7 @@
 // Escalas Abençoadas - Main Application
 
 let categories = [];
-let currentCategory = 'Recepção';
+let currentCategory = null;
 
 // Load scales data from JSON file
 async function loadScalesData() {
@@ -11,6 +11,18 @@ async function loadScalesData() {
             throw new Error('Failed to load scales data');
         }
         categories = await response.json();
+
+        // Generate navigation buttons dynamically
+        generateNavigation();
+
+        // Initialize navigation after buttons are generated
+        initNavigation();
+
+        // Set first category as default
+        if (categories.categorias.length > 0) {
+            currentCategory = categories.categorias[0].nome;
+        }
+
         displayCategory(currentCategory);
     } catch (error) {
         console.error('Error loading scales data:', error);
@@ -19,27 +31,115 @@ async function loadScalesData() {
     }
 }
 
+// Generate navigation buttons dynamically from categories
+function generateNavigation() {
+    const navContainer = document.getElementById('category-nav');
+    navContainer.innerHTML = '';
+
+    categories.categorias.forEach(category => {
+        const button = document.createElement('button');
+        button.className = 'nav-btn';
+        button.dataset.category = category.nome;
+        button.textContent = category.nome;
+        navContainer.appendChild(button);
+    });
+
+    console.log('Navigation buttons generated:', navContainer.querySelectorAll('.nav-btn').length);
+}
+
 // Display scales for a specific category
 function displayCategory(categoryName) {
+    console.log('displayCategory called with:', categoryName);
+
     const container = document.getElementById('schedule-container');
     const category = categories.categorias.find(c => c.nome === categoryName);
+
+    console.log('Category found:', category);
 
     if (!category || !category.escalas || category.escalas.length === 0) {
         container.innerHTML = '<div class="no-data">Nenhuma escala disponível para esta categoria.</div>';
         return;
     }
 
-    let html = '';
+    // Organize scales by month
+    const scalesByMonth = {};
     category.escalas.forEach(scale => {
+        const monthYear = scale.data.substring(0, 7); // Extract MM/YYYY
+        if (!scalesByMonth[monthYear]) {
+            scalesByMonth[monthYear] = [];
+        }
+        scalesByMonth[monthYear].push(scale);
+    });
+
+    console.log('Scales by month:', scalesByMonth);
+
+    // Build accordion HTML
+    let html = '';
+    Object.keys(scalesByMonth).sort().forEach(monthYear => {
+        const monthName = formatMonthName(monthYear);
         html += `
-            <div class="schedule-entry">
-                <span class="schedule-name">${scale.nome}</span>
-                <span class="schedule-date">${formatDate(scale.data)}</span>
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    <span class="accordion-title">${monthName}</span>
+                    <span class="accordion-count">${scalesByMonth[monthYear].length} escalas</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+        `;
+
+        scalesByMonth[monthYear].forEach(scale => {
+            html += `
+                <div class="schedule-entry">
+                    <span class="schedule-name">${scale.nome}</span>
+                    <span class="schedule-date">${formatDate(scale.data)}</span>
+                </div>
+            `;
+        });
+
+        html += `
+                    </div>
+                </div>
             </div>
         `;
     });
 
     container.innerHTML = html;
+    console.log('HTML generated, initializing accordion');
+    initAccordion();
+}
+
+// Format month name in Portuguese
+function formatMonthName(monthYear) {
+    const [year, month] = monthYear.split('-');
+    const date = new Date(year, month - 1, 1);
+    return date.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+}
+
+// Initialize accordion functionality
+function initAccordion() {
+    const headers = document.querySelectorAll('.accordion-header');
+
+    headers.forEach(header => {
+        header.addEventListener('click', () => {
+            const content = header.nextElementSibling;
+            const isOpen = content.classList.contains('active');
+
+            // Close all other accordions
+            document.querySelectorAll('.accordion-content').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            document.querySelectorAll('.accordion-header').forEach(h => {
+                h.classList.remove('active');
+            });
+
+            // Toggle current accordion
+            if (!isOpen) {
+                content.classList.add('active');
+                header.classList.add('active');
+            }
+        });
+    });
 }
 
 // Format date to Portuguese format
@@ -101,6 +201,7 @@ function registerManifest() {
 
 // Initialize the application
 function init() {
+    console.log('init() called');
     loadScalesData();
     initNavigation();
     registerServiceWorker();
